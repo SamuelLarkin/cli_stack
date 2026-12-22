@@ -16,6 +16,15 @@ tasks:
       - tig
       - ugrep
 
+  downloader:
+    internal: true
+    cmds:
+      - curl --create-dirs --fail --location --output "{{.TARBALL}}"  "{{.LATEST_VERSION_URL}}"
+      - defer: rm {{.TARBALL}}
+      - mkdir -p "{{.TMP_DIR}}"
+      - tar xf "{{.TARBALL}}" --directory="{{.TMP_DIR}}" --strip-components=1
+    dir: "{{.HOME}}/tmp"
+
   htop:
     desc: >
       htop is a cross-platform interactive process viewer.
@@ -24,28 +33,22 @@ tasks:
 
       [htop](https://github.com/htop-dev/htop)
     cmds:
+      - task: downloader
+        vars:
+          LATEST_VERSION_URL:
+            sh: curl -s "{{.LATEST_INFO_URL}}" | jq --raw-output '.tarball_url'
+          TARBALL: "htop.tar.gz"
+          TMP_DIR: "{{.TMP_DIR}}"
+      - defer: rm -fr "{{.TMP_DIR}}"
       - |
-        curl \
-          --create-dirs --fail --location \
-          --output "$TARBALL" \
-          "$LATEST_VERSION_URL"
-      - defer: rm "$TARBALL"
-      - mkdir -p htop
-      - defer: rm -fr htop
-      - tar xf "$TARBALL" --directory=htop --strip-components=1
-      - defer: rm -fr htop
-      - |
-        cd htop
+        cd "{{.TMP_DIR}}"
         ./autogen.sh
         ./configure --prefix="{{.INSTALL_DIR}}"
         \make -j $(nproc) install
     dir: "{{.HOME}}/tmp"
     vars:
       LATEST_INFO_URL: https://api.github.com/repos/htop-dev/htop/releases/latest
-    env:
-      LATEST_VERSION_URL:
-        sh: curl -s "{{.LATEST_INFO_URL}}" | jq --raw-output '.tarball_url'
-      TARBALL: htop.tar.xz
+      TMP_DIR: htop
     generates:
       - "{{.BIN_DIR}}/htop"
     status:
@@ -64,24 +67,18 @@ tasks:
 
       NOTE: probably already install by `cargo install hyperfine`.
     cmds:
-      - |
-        curl \
-          --create-dirs --fail --location \
-          --output "$TARBALL" \
-          "$LATEST_VERSION_URL"
-      - defer: rm "$TARBALL"
-      - mkdir -p hyperfine
-      - defer: rm -fr hyperfine
-      - tar xf "$TARBALL" --directory=hyperfine --strip-components=1
-      - cp hyperfine/hyperfine "{{.BIN_DIR}}"
+      - task: downloader
+        vars:
+          LATEST_VERSION_URL:
+            sh: curl -s "{{.LATEST_INFO_URL}}" | jq --raw-output '.assets[] | select(.browser_download_url | endswith("x86_64-unknown-linux-musl.tar.gz")) | .browser_download_url'
+          TARBALL: "hyperfine.tar.gz"
+          TMP_DIR: "{{.TMP_DIR}}"
+      - defer: rm -fr "{{.TMP_DIR}}"
       - install --mode=u=rx hyperfine/hyperfine "{{.BIN_DIR}}"
     dir: "{{.HOME}}/tmp"
     vars:
       LATEST_INFO_URL: https://api.github.com/repos/sharkdp/hyperfine/releases/latest
-    env:
-      LATEST_VERSION_URL:
-        sh: curl -s "{{.LATEST_INFO_URL}}" | jq --raw-output '.assets[] | select(.browser_download_url | endswith("x86_64-unknown-linux-musl.tar.gz")) | .browser_download_url'
-      TARBALL: hyperfine.tar.gz
+      TMP_DIR: hyperfine
     generates:
       - "{{.BIN_DIR}}/hyperfine"
     status:
@@ -118,17 +115,15 @@ tasks:
       [jq](https://stedolan.github.io/jq/)
       [jq - doc](https://github.com/stedolan/jq)
     cmds:
+      - task: downloader
+        vars:
+          LATEST_VERSION_URL:
+            sh: curl -s "{{.LATEST_INFO_URL}}" | jq --raw-output '.tarball_url'
+          TARBALL: "jq.tar.gz"
+          TMP_DIR: "{{.TMP_DIR}}"
+      - defer: rm -fr "{{.TMP_DIR}}"
       - |
-        curl \
-          --create-dirs --fail --location \
-          --output "$TARBALL" \
-          "$LATEST_VERSION_URL"
-      - defer: rm "$TARBALL"
-      - mkdir -p jq-build
-      - defer: rm -fr jq-build
-      - tar xf "$TARBALL" --directory=jq-build --strip-components=1
-      - |
-        cd jq-build
+        cd "{{.TMP_DIR}}"
         autoreconf -fi
         ./configure --with-oniguruma=builtin --prefix="{{.INSTALL_DIR}}"
         \make -j $(nproc) LDFLAGS=-all-static
@@ -136,10 +131,7 @@ tasks:
     dir: "{{.HOME}}/tmp"
     vars:
       LATEST_INFO_URL: https://api.github.com/repos/jqlang/jq/releases/latest
-    env:
-      LATEST_VERSION_URL:
-        sh: curl -s "{{.LATEST_INFO_URL}}" | jq --raw-output '.tarball_url'
-      TARBALL: jq.tar.gz
+      TMP_DIR: jq-build
     generates:
       - "{{.BIN_DIR}}/jq"
     status:
@@ -181,23 +173,19 @@ tasks:
 
       [parallel - GNU parallel](https://www.gnu.org/software/parallel/)
     cmds:
+      - task: downloader
+        vars:
+          LATEST_VERSION_URL: https://ftp.gnu.org/gnu/parallel/parallel-latest.tar.bz2
+          TARBALL: "parallel.tar.gz"
+          TMP_DIR: "{{.TMP_DIR}}"
+      - defer: rm -fr "{{.TMP_DIR}}"
       - |
-        curl \
-          --create-dirs --fail --location \
-          --output "$TARBALL" \
-          "$LATEST_VERSION_URL"
-      - defer: rm "$TARBALL"
-      - mkdir -p parallel
-      - defer: rm -fr parallel
-      - tar xf "$TARBALL" --directory=parallel --strip-components=1
-      - |
-        cd parallel
+        cd "{{.TMP_DIR}}"
         ./configure --prefix="{{.INSTALL_DIR}}"
         \make -j $(nproc) install
     dir: "{{.HOME}}/tmp"
-    env:
-      LATEST_VERSION_URL: https://ftp.gnu.org/gnu/parallel/parallel-latest.tar.bz2
-      TARBALL: parallel.tar.bz2
+    vars:
+      TMP_DIR: parallel
     generates:
       - "{{.BIN_DIR}}/parallel"
     status:
@@ -214,25 +202,22 @@ tasks:
 
       [tig](https://github.com/jonas/tig)
     cmds:
+      - task: downloader
+        vars:
+          LATEST_VERSION_URL:
+            sh: curl -s "{{.LATEST_INFO_URL}}" | jq --raw-output '.tarball_url'
+          TARBALL: "tig.tar.gz"
+          TMP_DIR: "{{.TMP_DIR}}"
+      - defer: rm -fr "{{.TMP_DIR}}"
       - |
-        curl \
-          --create-dirs --fail --location \
-          --output "$TARBALL" \
-          "$LATEST_VERSION_URL"
-      - defer: rm "$TARBALL"
-      - mkdir -p tig
-      - defer: rm -fr tig
-      - tar xf "$TARBALL" --directory=tig --strip-components=1
-      - |
-        cd tig
+        cd "{{.TMP_DIR}}"
         ./autogen.sh
         ./configure --prefix="{{.INSTALL_DIR}}"
         \make -j $(nproc) install
-        mkdir -p "{{.BASH_COMPLETION_D}}"
-        cp contrib/tig-completion.bash "{{.BASH_COMPLETION_D}}/tig"
-        chmod a-x "{{.BASH_COMPLETION_D}}/tig"
-        mkdir -p "$CONFIG_DIR"
-        cp contrib/chocolate.theme.tigrc "$CONFIG_DIR"
+      - |
+        mv "{{.TMP_DIR}}/contrib/tig-completion.bash" "{{.TMP_DIR}}/contrib/tig"
+        install --mode=ug=r -D -t "{{.BASH_COMPLETION_D}}" "{{.TMP_DIR}}/contrib/tig"
+      - install --mode=ug=r -D -t "$CONFIG_DIR" "{{.TMP_DIR}}/contrib/chocolate.theme.tigrc"
       - |
         curl \
           --create-dirs --fail --location \
@@ -241,11 +226,9 @@ tasks:
     dir: "{{.HOME}}/tmp"
     vars:
       LATEST_INFO_URL: https://api.github.com/repos/jonas/tig/releases/latest
+      TMP_DIR: tig
     env:
       CONFIG_DIR: "{{.HOME}}/.config/tig"
-      LATEST_VERSION_URL:
-        sh: curl -s "{{.LATEST_INFO_URL}}" | jq --raw-output '.tarball_url'
-      TARBALL: tig.tar.gz
     generates:
       - "{{.BIN_DIR}}/bin/tig"
     status:
@@ -262,26 +245,21 @@ tasks:
 
       [ug/ugrep](https://github.com/Genivia/ugrep)
     cmds:
+      - task: downloader
+        vars:
+          LATEST_VERSION_URL:
+            sh: curl -s "{{.LATEST_INFO_URL}}" | jq --raw-output '.tarball_url'
+          TARBALL: "htop.tar.gz"
+          TMP_DIR: "{{.TMP_DIR}}"
+      - defer: rm -fr "{{.TMP_DIR}}"
       - |
-        curl \
-          --create-dirs --fail --location \
-          --output "$TARBALL" \
-          "$LATEST_VERSION_URL"
-      - defer: rm "$TARBALL"
-      - mkdir -p ugrep
-      - defer: rm -fr ugrep
-      - tar xf "$TARBALL" --directory=ugrep --strip-components=1
-      - |
-        cd ugrep
+        cd "{{.TMP_DIR}}"
         ./configure --prefix="{{.INSTALL_DIR}}" --without-zstd
         \make -j $(nproc) install
     dir: "{{.HOME}}/tmp"
     vars:
       LATEST_INFO_URL: https://api.github.com/repos/Genivia/ugrep/releases/latest
-    env:
-      LATEST_VERSION_URL:
-        sh: curl -s "{{.LATEST_INFO_URL}}" | jq --raw-output '.tarball_url'
-      TARBALL: ugrep.tar.gz
+      TMP_DIR: ugrep
     generates:
       - "{{.BIN_DIR}}/ugrep"
     status:
