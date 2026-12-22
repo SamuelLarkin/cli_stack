@@ -21,7 +21,7 @@ tasks:
       [libevent](https://libevent.org/)
     cmds:
       - |
-        latest_version_url=$(curl -s "$LATEST_INFO_URL" | jq -r '.tarball_url')
+        latest_version_url=$(curl -s "$LATEST_INFO_URL" | jq --raw-output '.assets[] | select(.browser_download_url | endswith("-stable.tar.gz")) | .browser_download_url')
         curl \
           --create-dirs --fail --location \
           --output $TARBALL \
