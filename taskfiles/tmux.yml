@@ -110,8 +110,8 @@ tasks:
         latest_version_url=$(curl -s "$LATEST_INFO_URL" | jq --raw-output '.assets[] | select(.browser_download_url | endswith("linux-x86_64.tar.gz")) | .browser_download_url')
         curl \
           --create-dirs --fail --location \
-          --output $BINARY \
-          "$latest_version_url"
+          "$latest_version_url" \
+        | tar zxf - -C "{{.BIN_DIR}}"
       - chmod ug+x "$BINARY"
     dir: "{{.HOME}}/tmp"
     env:
