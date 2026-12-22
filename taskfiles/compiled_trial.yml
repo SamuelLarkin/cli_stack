@@ -67,28 +67,6 @@ tasks:
       - msg: "Go must be in your $PATH"
         sh: command -v go
 
-  gh:
-    desc: >
-      GitHub’s official command line tool.
-    summary: |
-      GitHub’s official command line tool.
-
-      [gh](https://github.com/cli/cli)
-    cmds:
-      - git clone https://github.com/cli/cli.git gh-cli
-      - defer: rm -fr gh-cli
-      - |
-        cd gh-cli
-        make install prefix={{.INSTALL_DIR}}
-    dir: "{{.HOME}}/tmp"
-    generates:
-      - "{{.BIN_DIR}}/gh"
-    status:
-      - command -v gh
-    preconditions:
-      - msg: "make must be in your $PATH"
-        sh: command -v make
-
   jo:
     desc: >
       JSON output from a shell.
