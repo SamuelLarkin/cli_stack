@@ -16,12 +16,25 @@ tasks:
     summary: |
       [Install from Source](https://github.com/cli/cli/blob/trunk/docs/source.md)
     cmds:
-      - git clone https://github.com/cli/cli.git gh-cli
+      - |
+        curl \
+          --create-dirs --fail --location \
+          --output "$TARBALL" \
+          "$LATEST_VERSION_URL"
+      - defer: rm "$TARBALL"
+      - mkdir -p gh-cli
       - defer: rm -fr gh-cli
+      - tar xf "$TARBALL" --directory=gh-cli --strip-components=1
       - |
         cd gh-cli
         \make install prefix={{.INSTALL_DIR}}
     dir: "{{.HOME}}/tmp"
+    vars:
+      LATEST_INFO_URL: https://api.github.com/repos/cli/cli/releases/latest
+    env:
+      LATEST_VERSION_URL:
+        sh: curl -s "{{.LATEST_INFO_URL}}" | jq --raw-output '.tarball_url'
+      TARBALL: gh-cli.tar.gz
     generates:
       - "{{.INSTALL_DIR}}/bin/gh"
     status:
