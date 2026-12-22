@@ -95,19 +95,21 @@ tasks:
     #cmd: go install github.com/johnkerl/miller/cmd/mlr@latest
     cmds:
       - |
-        latest_version_url=$(curl -s "$LATEST_INFO_URL" | jq --raw-output '.assets[] | select(.name | contains("-linux-amd64.tar.gz")) | .browser_download_url')
         curl \
           --create-dirs --fail --location \
           --output $TARBALL \
-          "$latest_version_url"
+          "$LATEST_VERSION_URL"
       - defer: rm $TARBALL
       - mkdir -p miller
       - defer: rm -fr miller
       - tar xf $TARBALL --directory=miller --strip-components=1
       - install --mode=500 --target-directory="{{.GOBIN}}" miller/mlr
     dir: "{{.HOME}}/tmp"
-    env:
+    vars:
       LATEST_INFO_URL: https://api.github.com/repos/johnkerl/miller/releases/latest
+    env:
+      LATEST_VERSION_URL:
+        sh: curl -s "{{.LATEST_INFO_URL}}" | jq --raw-output '.assets[] | select(.name | contains("-linux-amd64.tar.gz")) | .browser_download_url'
       TARBALL: miller.tar.gz
     generates:
       - "{{.GOBIN}}/mlr"

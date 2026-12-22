@@ -56,16 +56,18 @@ tasks:
       [vim as AppImage](https://github.com/vim/vim-appimage)
     cmds:
       - |
-        latest_version_url=$(curl -s "$LATEST_INFO_URL" | jq --raw-output '.assets[] | select(.browser_download_url | endswith(".AppImage")) | .browser_download_url | select(contains("/Vim"))')
         curl \
           --create-dirs --fail --location \
           --output $BINARY \
-          "$latest_version_url"
+          "$LATEST_VERSION_URL"
       - chmod ug+x "$BINARY"
     dir: "{{.HOME}}/tmp"
-    env:
+    vars:
       LATEST_INFO_URL: https://api.github.com/repos/vim/vim-appimage/releases/latest
+    env:
       BINARY: "{{.BIN_DIR}}/vim"
+      LATEST_VERSION_URL:
+        sh: curl -s "{{.LATEST_INFO_URL}}" | jq --raw-output '.assets[] | select(.browser_download_url | endswith(".AppImage")) | .browser_download_url | select(contains("/Vim"))'
     generates:
       - "{{.BIN_DIR}}/vim"
     status:

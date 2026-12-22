@@ -21,11 +21,10 @@ tasks:
       [libevent](https://libevent.org/)
     cmds:
       - |
-        latest_version_url=$(curl -s "$LATEST_INFO_URL" | jq --raw-output '.assets[] | select(.browser_download_url | endswith("-stable.tar.gz")) | .browser_download_url')
         curl \
           --create-dirs --fail --location \
           --output $TARBALL \
-          "$latest_version_url"
+          "$LATEST_VERSION_URL"
       - defer: rm $TARBALL
       - mkdir -p libevent
       - defer: rm -fr libevent
@@ -35,8 +34,11 @@ tasks:
         ./configure --prefix="{{.INSTALL_DIR}}" --enable-shared
         \make -j $(nproc) install
     dir: "{{.HOME}}/tmp"
-    env:
+    vars:
       LATEST_INFO_URL: https://api.github.com/repos/libevent/libevent/releases/latest
+    env:
+      LATEST_VERSION_URL:
+        sh: curl -s "{{.LATEST_INFO_URL}}" | jq --raw-output '.tarball_url'
       TARBALL: libevent.tar.gz
     preconditions:
       - msg: "make must be in your $PATH"

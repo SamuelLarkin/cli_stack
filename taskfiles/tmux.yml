@@ -68,11 +68,10 @@ tasks:
       [tmux](https://github.com/tmux/tmux)
     cmds:
       - |
-        latest_version_url=$(curl -s "$LATEST_INFO_URL" | jq --raw-output '.assets[] | select(.browser_download_url | endswith(".tar.gz")) | .browser_download_url')
         curl \
           --create-dirs --fail --location \
           --output $TARBALL \
-          "$latest_version_url"
+          "$LATEST_VERSION_URL"
       - defer: rm $TARBALL
       - mkdir -p tmux
       - defer: rm -fr tmux
@@ -85,8 +84,11 @@ tasks:
       - dep_lib:libevent
       - dep_lib:ncurses
     dir: "{{.HOME}}/tmp"
-    env:
+    vars:
       LATEST_INFO_URL: https://api.github.com/repos/tmux/tmux/releases/latest
+    env:
+      LATEST_VERSION_URL:
+        sh: curl -s "{{.LATEST_INFO_URL}}" | jq --raw-output '.tarball_url'
       TARBALL: htop.tar.gz
     generates:
       - "{{.BIN_DIR}}/tmux"
@@ -107,15 +109,17 @@ tasks:
       [tmux](https://github.com/tmux/tmux)
     cmds:
       - |
-        latest_version_url=$(curl -s "$LATEST_INFO_URL" | jq --raw-output '.assets[] | select(.browser_download_url | endswith("linux-x86_64.tar.gz")) | .browser_download_url')
         curl \
           --create-dirs --fail --location \
-          "$latest_version_url" \
+          "$LATEST_VERSION_URL" \
         | tar zxf - -C "{{.BIN_DIR}}"
       - chmod ug+x "$BINARY"
     dir: "{{.HOME}}/tmp"
-    env:
+    vars:
       LATEST_INFO_URL: https://api.github.com/repos/tmux/tmux-builds/releases/latest
+    env:
+      LATEST_VERSION_URL:
+        sh: curl -s "{{.LATEST_INFO_URL}}" | jq --raw-output '.assets[] | select(.browser_download_url | endswith("linux-x86_64.tar.gz")) | .browser_download_url'
       BINARY: "{{.BIN_DIR}}/tmux"
     generates:
       - "{{.BIN_DIR}}/tmux"
