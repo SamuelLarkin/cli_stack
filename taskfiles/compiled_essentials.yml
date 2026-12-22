@@ -214,34 +214,35 @@ tasks:
       - |
         curl \
           --create-dirs --fail --location \
-          --output {{.TARBALL}} \
-          "{{.LATEST_VERSION_URL}}"
-      - defer: rm {{.TARBALL}}
+          --output $TARBALL \
+          "$LATEST_VERSION_URL"
+      - defer: rm $TARBALL
       - mkdir -p tig
       - defer: rm -fr tig
-      - tar xf {{.TARBALL}} --directory=tig --strip-components=1
+      - tar xf $TARBALL --directory=tig --strip-components=1
       - |
         cd tig
         ./autogen.sh
         ./configure --prefix="{{.INSTALL_DIR}}"
         \make -j $(nproc) install
-        mkdir -p {{.BASH_COMPLETION_D}}
-        cp contrib/tig-completion.bash {{.BASH_COMPLETION_D}}/tig
-        chmod a-x {{.BASH_COMPLETION_D}}/tig
-        mkdir -p $CONFIG_DIR
-        cp contrib/chocolate.theme.tigrc {{.CONFIG_DIR}}
+        mkdir -p "{{.BASH_COMPLETION_D}}"
+        cp contrib/tig-completion.bash "{{.BASH_COMPLETION_D}}/tig"
+        chmod a-x "{{.BASH_COMPLETION_D}}/tig"
+        mkdir -p "$CONFIG_DIR"
+        cp contrib/chocolate.theme.tigrc "$CONFIG_DIR"
       - |
         curl \
           --create-dirs --fail --location \
-          --output $CONFIG_DIR/"#1" \
-          'https://raw.githubusercontent.com/h3xx/tig-colors-neonwolf/main/{tig-colors-neonwolf-256.tigrc}'
+          --output "$CONFIG_DIR/#1" \
+          'https://codeberg.org/h3xx/tig-colors-neonwolf/raw/branch/main/{tig-colors-neonwolf-256.tigrc}'
     dir: "{{.HOME}}/tmp"
     vars:
-      CONFIG_DIR: "{{.HOME}}/.config/tig"
       LATEST_INFO_URL: https://api.github.com/repos/jonas/tig/releases/latest
-      LATEST_VERSION_URL:
-        sh: curl -s "{{.LATEST_INFO_URL}}" | jq --raw-output '.tarball_url'
+    env:
+      CONFIG_DIR: "{{.HOME}}/.config/tig"
       TARBALL: tig.tar.gz
+      LATEST_VERSION_URL:
+        sh: curl -s {{.LATEST_INFO_URL}} | jq --raw-output '.assets[] | select(.browser_download_url | endswith(".tar.gz")) | .browser_download_url'
     generates:
       - "{{.BIN_DIR}}/bin/tig"
     status:
