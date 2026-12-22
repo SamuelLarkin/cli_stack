@@ -54,7 +54,7 @@ tasks:
         \make -j $(nproc) install
     env:
       TARBALL: ncdu.tar.gz
-      VERSION: 1.22
+      VERSION: 1.25
     dir: "{{.HOME}}/tmp"
     generates:
       - "{{.INSTALL_DIR}}/bin/ncdu"
