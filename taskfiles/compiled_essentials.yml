@@ -27,12 +27,12 @@ tasks:
       - |
         curl \
           --create-dirs --fail --location \
-          --output {{.TARBALL}} \
-          "{{.LATEST_VERSION_URL}}"
-      - defer: rm {{.TARBALL}}
+          --output "$TARBALL" \
+          "$LATEST_VERSION_URL"
+      - defer: rm "$TARBALL"
       - mkdir -p htop
       - defer: rm -fr htop
-      - tar xf {{.TARBALL}} --directory=htop --strip-components=1
+      - tar xf "$TARBALL" --directory=htop --strip-components=1
       - defer: rm -fr htop
       - |
         cd htop
@@ -42,8 +42,9 @@ tasks:
     dir: "{{.HOME}}/tmp"
     vars:
       LATEST_INFO_URL: https://api.github.com/repos/htop-dev/htop/releases/latest
+    env:
       LATEST_VERSION_URL:
-        sh: curl -s {{.LATEST_INFO_URL}} | jq --raw-output '.assets[] | select(.browser_download_url | endswith(".tar.xz")) | .browser_download_url'
+        sh: curl -s "{{.LATEST_INFO_URL}}" | jq --raw-output '.tarball_url'
       TARBALL: htop.tar.xz
     generates:
       - "{{.BIN_DIR}}/htop"
@@ -66,19 +67,20 @@ tasks:
       - |
         curl \
           --create-dirs --fail --location \
-          --output {{.TARBALL}} \
-          "{{.LATEST_VERSION_URL}}"
-      - defer: rm {{.TARBALL}}
+          --output "$TARBALL" \
+          "$LATEST_VERSION_URL"
+      - defer: rm "$TARBALL"
       - mkdir -p hyperfine
       - defer: rm -fr hyperfine
-      - tar xf {{.TARBALL}} --directory=hyperfine --strip-components=1
+      - tar xf "$TARBALL" --directory=hyperfine --strip-components=1
       - cp hyperfine/hyperfine "{{.BIN_DIR}}"
       - install --mode=u=rx hyperfine/hyperfine "{{.BIN_DIR}}"
     dir: "{{.HOME}}/tmp"
     vars:
       LATEST_INFO_URL: https://api.github.com/repos/sharkdp/hyperfine/releases/latest
+    env:
       LATEST_VERSION_URL:
-        sh: curl -s {{.LATEST_INFO_URL}} | jq --raw-output '.assets[] | select(.browser_download_url | endswith("x86_64-unknown-linux-musl.tar.gz")) | .browser_download_url'
+        sh: curl -s "{{.LATEST_INFO_URL}}" | jq --raw-output '.assets[] | select(.browser_download_url | endswith("x86_64-unknown-linux-musl.tar.gz")) | .browser_download_url'
       TARBALL: hyperfine.tar.gz
     generates:
       - "{{.BIN_DIR}}/hyperfine"
@@ -98,9 +100,9 @@ tasks:
         curl \
           --create-dirs --fail --location \
           --output "{{.BIN_DIR}}/jq" \
-          "{{.LATEST_VERSION_URL}}"
+          "$LATEST_VERSION_URL"
       - chmod u+x "{{.BIN_DIR}}/jq"
-    vars:
+    env:
       LATEST_VERSION_URL: https://github.com/jqlang/jq/releases/latest/download/jq-linux-amd64
     generates:
       - "{{.BIN_DIR}}/jq"
@@ -119,12 +121,12 @@ tasks:
       - |
         curl \
           --create-dirs --fail --location \
-          --output {{.TARBALL}} \
-          "{{.LATEST_VERSION_URL}}"
-      - defer: rm {{.TARBALL}}
+          --output "$TARBALL" \
+          "$LATEST_VERSION_URL"
+      - defer: rm "$TARBALL"
       - mkdir -p jq-build
       - defer: rm -fr jq-build
-      - tar xf {{.TARBALL}} --directory=jq-build --strip-components=1
+      - tar xf "$TARBALL" --directory=jq-build --strip-components=1
       - |
         cd jq-build
         autoreconf -fi
@@ -134,6 +136,7 @@ tasks:
     dir: "{{.HOME}}/tmp"
     vars:
       LATEST_INFO_URL: https://api.github.com/repos/jqlang/jq/releases/latest
+    env:
       LATEST_VERSION_URL:
         sh: curl -s "{{.LATEST_INFO_URL}}" | jq --raw-output '.tarball_url'
       TARBALL: jq.tar.gz
@@ -153,14 +156,14 @@ tasks:
 
       [neovim](https://github.com/neovim/neovim)
     cmds:
-      - git clone --branch {{.VERSION}} https://github.com/neovim/neovim.git
+      - git clone --branch "$VERSION" https://github.com/neovim/neovim.git
       - defer: rm -fr neovim
       - |
         cd neovim/
         \make CMAKE_BUILD_TYPE=Release
         \make install CMAKE_BUILD_TYPE=Release CMAKE_INSTALL_PREFIX="{{.INSTALL_DIR}}"
     dir: "{{.HOME}}/tmp"
-    vars:
+    env:
       VERSION: stable
     generates:
       - "{{.BIN_DIR}}/nvim"
@@ -181,18 +184,18 @@ tasks:
       - |
         curl \
           --create-dirs --fail --location \
-          --output {{.TARBALL}} \
-          "{{.LATEST_VERSION_URL}}"
-      - defer: rm {{.TARBALL}}
+          --output "$TARBALL" \
+          "$LATEST_VERSION_URL"
+      - defer: rm "$TARBALL"
       - mkdir -p parallel
       - defer: rm -fr parallel
-      - tar xf {{.TARBALL}} --directory=parallel --strip-components=1
+      - tar xf "$TARBALL" --directory=parallel --strip-components=1
       - |
         cd parallel
         ./configure --prefix="{{.INSTALL_DIR}}"
         \make -j $(nproc) install
     dir: "{{.HOME}}/tmp"
-    vars:
+    env:
       LATEST_VERSION_URL: https://ftp.gnu.org/gnu/parallel/parallel-latest.tar.bz2
       TARBALL: parallel.tar.bz2
     generates:
@@ -214,12 +217,12 @@ tasks:
       - |
         curl \
           --create-dirs --fail --location \
-          --output $TARBALL \
+          --output "$TARBALL" \
           "$LATEST_VERSION_URL"
-      - defer: rm $TARBALL
+      - defer: rm "$TARBALL"
       - mkdir -p tig
       - defer: rm -fr tig
-      - tar xf $TARBALL --directory=tig --strip-components=1
+      - tar xf "$TARBALL" --directory=tig --strip-components=1
       - |
         cd tig
         ./autogen.sh
@@ -240,9 +243,9 @@ tasks:
       LATEST_INFO_URL: https://api.github.com/repos/jonas/tig/releases/latest
     env:
       CONFIG_DIR: "{{.HOME}}/.config/tig"
-      TARBALL: tig.tar.gz
       LATEST_VERSION_URL:
-        sh: curl -s {{.LATEST_INFO_URL}} | jq --raw-output '.assets[] | select(.browser_download_url | endswith(".tar.gz")) | .browser_download_url'
+        sh: curl -s "{{.LATEST_INFO_URL}}" | jq --raw-output '.tarball_url'
+      TARBALL: tig.tar.gz
     generates:
       - "{{.BIN_DIR}}/bin/tig"
     status:
@@ -262,12 +265,12 @@ tasks:
       - |
         curl \
           --create-dirs --fail --location \
-          --output {{.TARBALL}} \
-          "{{.LATEST_VERSION_URL}}"
-      - defer: rm {{.TARBALL}}
+          --output "$TARBALL" \
+          "$LATEST_VERSION_URL"
+      - defer: rm "$TARBALL"
       - mkdir -p ugrep
       - defer: rm -fr ugrep
-      - tar xf {{.TARBALL}} --directory=ugrep --strip-components=1
+      - tar xf "$TARBALL" --directory=ugrep --strip-components=1
       - |
         cd ugrep
         ./configure --prefix="{{.INSTALL_DIR}}" --without-zstd
@@ -275,6 +278,7 @@ tasks:
     dir: "{{.HOME}}/tmp"
     vars:
       LATEST_INFO_URL: https://api.github.com/repos/Genivia/ugrep/releases/latest
+    env:
       LATEST_VERSION_URL:
         sh: curl -s "{{.LATEST_INFO_URL}}" | jq --raw-output '.tarball_url'
       TARBALL: ugrep.tar.gz
