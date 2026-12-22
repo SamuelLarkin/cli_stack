@@ -13,6 +13,7 @@ tasks:
       - atuin
       - bandwhich
       - binsider
+      - blip
       - diffsitter
       - eza
       - git-graph
@@ -93,6 +94,22 @@ tasks:
       - "{{.BIN_DIR}}/binsider"
     status:
       - command -v binsider
+    preconditions:
+      - msg: "cargo must be in your $PATH"
+        sh: command -v cargo
+
+  blip:
+    desc: >
+      A lightweight internet speed test utility (TUI & command), written in Rust.
+    summary: |
+      A lightweight internet speed test utility (TUI & command), written in Rust.
+
+      [blip](https://github.com/picogeeks/blip)
+    cmd: cargo install blip-speedtest
+    generates:
+      - "{{.BIN_DIR}}/blip"
+    status:
+      - command -v blip
     preconditions:
       - msg: "cargo must be in your $PATH"
         sh: command -v cargo
